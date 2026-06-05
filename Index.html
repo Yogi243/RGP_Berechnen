@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Überrefraktion Interaktiv - Optonia Meisterschule</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --color-primary: #004b87;
+            --color-secondary: #0073e6;
+            --color-accent: #f59e0b;
+            --color-text: #1e293b;
+            --layer-auge: #ffedd5;
+            --layer-tl: #e0f2fe;
+            --layer-kl: #f1f5f9;
+            --card-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--color-text);
+            margin: 0;
+            padding: 2vw;
+            font-size: 1.05vw; 
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-primary);
+            font-size: 2.4em;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.2em;
+            margin-bottom: 35px;
+        }
+
+        /* KL Typ Selektor */
+        .type-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 35px;
+            background: #fff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border-left: 8px solid var(--color-accent);
+        }
+        
+        .type-selector select {
+            font-size: 1.3em;
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: 2px solid var(--color-primary);
+            color: var(--color-primary);
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .type-selector select:hover {
+            background-color: #e0f2fe;
+        }
+
+        /* Grafisches Formel-Flussdiagramm */
+        .visual-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        .flow-node {
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.15em;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+            border: 2px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .flow-node.result {
+            background-color: var(--color-primary);
+            color: #fff;
+            border-color: var(--color-primary);
+            font-size: 1.25em;
+            box-shadow: 0 6px 12px rgba(0, 75, 135, 0.2);
+        }
+
+        .flow-operator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--color-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            z-index: 1;
+        }
+
+        /* Eingabebereich */
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .input-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border-top: 6px solid var(--color-primary);
+            transition: transform 0.2s ease;
+        }
+        .input-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .input-card.auge { border-color: var(--color-accent); background: linear-gradient(180deg, #ffffff 0%, var(--layer-auge) 100%); }
+        .input-card.kl { border-color: #64748b; background: linear-gradient(180deg, #ffffff 0%, var(--layer-kl) 100%); }
+        .input-card.refra { border-color: var(--color-primary); background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);}
+
+        .input-card h3 {
+            margin-top: 0;
+            color: var(--color-primary);
+            font-size: 1.35em;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 1.1em;
+            flex: 1;
+        }
+
+        .input-group input {
+            width: 38%;
+            padding: 10px;
+            font-size: 1.1em;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: right;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus {
+            border-color: var(--color-secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.15);
+        }
+        .input-group input:disabled {
+            background-color: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            border-color: #e2e8f0;
+        }
+
+        /* Übersichtstabelle (Matrix) */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 35px;
+            background: #fff;
+            box-shadow: var(--card-shadow);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            font-size: 1.25em;
+        }
+        .matrix-table th, .matrix-table td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .matrix-table th {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 600;
+        }
+        .matrix-table tr:nth-child(even) { background-color: #f8fafc; }
+        .matrix-table tr:last-child { 
+            font-weight: bold; 
+            background-color: #e0f2fe; 
+            border-top: 3px solid var(--color-primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 16px 16px 0 0;
+            overflow: hidden;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.02);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.35em;
+            font-weight: bold;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--color-primary);
+            border-bottom: 4px solid var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+            background: #fff;
+            padding: 35px;
+            border-radius: 0 0 16px 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab-content.active { display: block; }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .step-box {
+            border-left: 6px solid var(--color-secondary);
+            background: #f8fafc;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            min-width: 0;
+            word-wrap: break-word;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-bottom: 12px;
+            font-size: 1.15em;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .math-container {
+            font-size: 1.15em;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Ergebnis-Box (Praxis & Theorie) */
+        .final-result {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: var(--border-radius);
+            margin-top: 40px;
+            box-shadow: 0 15px 30px rgba(0, 115, 230, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-label {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-praxis {
+            font-size: 3em;
+            font-weight: 800;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .result-praxis span {
+            background: rgba(255,255,255,0.1);
+            padding: 5px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-exact {
+            font-size: 1.25em;
+            font-weight: 500;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .note-btc {
+            color: #dc2626;
+            font-weight: bold;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Berechnung Überrefraktion</h1>
+    <div class="subtitle">Interaktives didaktisches Tool zur Vorlesung "Kontaktlinsen Theorie"</div>
+
+    <div class="type-selector">
+        <label for="kl_type" style="font-size: 1.25em; font-weight: bold; margin-right: 15px;">Zu berechnender Linsentyp:</label>
+        <select id="kl_type" onchange="changeType()">
+            <option value="BTX">BTX (Vorderflächentorisch / Bitorisch)</option>
+            <option value="RT">RT (Rückflächentorisch)</option>
+            <option value="BTC">BTC (Bitorisch kompensiert)</option>
+        </select>
+    </div>
+
+    <div class="input-section">
+        <div class="input-card refra">
+            <h3>👓 1. Kundendaten (Brille)</h3>
+            <div class="input-group">
+                <label>Sphäre (dpt)</label>
+                <input type="number" id="sph" step="0.25" value="0.00">
+            </div>
+            <div class="input-group">
+                <label>Zylinder (dpt)</label>
+                <input type="number" id="cyl" step="0.25" value="-4.50">
+            </div>
+            <div class="input-group">
+                <label>HSA (mm)</label>
+                <input type="number" id="hsa" step="1" value="14">
+            </div>
+        </div>
+
+        <div class="input-card auge">
+            <h3>👁️ 2. Topografie (Auge)</h3>
+            <div class="input-group">
+                <label>r<sub>c flach</sub> (mm)</label>
+                <input type="number" id="rc_f" step="0.01" value="7.81">
+            </div>
+            <div class="input-group">
+                <label>Achse r<sub>c flach</sub> (°)</label>
+                <input type="number" id="axis_f" step="1" value="0">
+            </div>
+            <div class="input-group">
+                <label>r<sub>c steil</sub> (mm)</label>
+                <input type="number" id="rc_s" step="0.01" value="7.38">
+            </div>
+            <div class="input-group">
+                <label>Achse r<sub>c steil</sub> (°)</label>
+                <input type="number" id="axis_s" step="1" value="90">
+            </div>
+        </div>
+
+        <div class="input-card kl">
+            <h3>🏷️ 3. Kontaktlinse (<span id="lbl_kl_typ">BTX</span>)</h3>
+            <div class="input-group">
+                <label>n<sub>KL</sub> (Material)</label>
+                <input type="number" id="n_kl" step="0.001" value="1.449">
+            </div>
+            <div class="input-group">
+                <label>r<sub>0 flach</sub> (mm)</label>
+                <input type="number" id="r0_f" step="0.01" value="7.80">
+            </div>
+            <div class="input-group">
+                <label>r<sub>0 steil</sub> (mm)</label>
+                <input type="number" id="r0_s" step="0.01" value="7.45">
+            </div>
+            <div class="input-group">
+                <label>S'<sub>KL sph</sub> (dpt)</label>
+                <input type="number" id="kl_sph" step="0.25" value="0.00">
+            </div>
+            <div class="input-group">
+                <label id="lbl_kl_cyl">S'<sub>KL cyl</sub> (dpt)</label>
+                <input type="number" id="kl_cyl" step="0.25" value="-1.00">
+            </div>
+        </div>
+    </div>
+
+    <table class="matrix-table">
+        <thead>
+            <tr>
+                <th>Wirkungskomponente</th>
+                <th id="th_axis_f">Schnitt A 0°</th>
+                <th id="th_axis_s">Schnitt A 90°</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>S'<sub>Refra</sub> (HSA 0 mm)</td>
+                <td id="td_refra_0">-</td>
+                <td id="td_refra_90">-</td>
+            </tr>
+            <tr>
+                <td>- S'<sub>TL</sub> (Tränenlinse)</td>
+                <td id="td_tl_0">-</td>
+                <td id="td_tl_90">-</td>
+            </tr>
+            <tr>
+                <td>- S'<sub>KL</sub> (<span id="td_kl_label">Kontaktlinse</span>)</td>
+                <td id="td_kl_0">-</td>
+                <td id="td_kl_90">-</td>
+            </tr>
+            <tr>
+                <td>= S'<sub>Rest</sub> (Überrefraktion)</td>
+                <td id="td_rest_0">-</td>
+                <td id="td_rest_90">-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('wegA')">Weg A: Meridianmethode</button>
+        <button class="tab-btn" onclick="switchTab('wegB')">Weg B: INDA-Methode</button>
+    </div>
+
+    <div id="wegA" class="tab-content active">
+        
+        <div class="visual-flow">
+            <div class="flow-node" style="border-color: var(--color-primary);">S'<sub>neu</sub> (Refraktion)</div>
+            <div class="flow-operator">−</div>
+            <div class="flow-node" style="background: var(--layer-tl); border-color: #bae6fd;">S'<sub>TL</sub> (Tränenlinse)</div>
+            <div class="flow-operator">−</div>
+            <div class="flow-node" style="background: var(--layer-kl); border-color: #cbd5e1;">S'<sub>KL</sub> (Kontaktlinse)</div>
+            <div class="flow-operator" style="background: var(--color-primary); color: white; border-color: var(--color-primary);">=</div>
+            <div class="flow-node result">S'<sub>Rest</sub> (Überrefraktion)</div>
+        </div>
+
+        <div class="grid-2col">
+            <div>
+                <h2 style="color: var(--color-primary); text-align: center; margin-bottom: 20px;" id="hdr_wegA_f">Flacher Meridian</h2>
+                <div class="step-box">
+                    <div class="step-title">1. Refraktion auf HSA 0 mm</div>
+                    <div id="outA_sneu_0" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">2. Tränenlinsenwirkung (n=1,336)</div>
+                    <div id="outA_tl_0" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">3. KL Wirkung <span id="lbl_kl_wirkung_f"></span></div>
+                    <div id="outA_kl_0" class="math-container"></div>
+                </div>
+                <div class="step-box" style="border-left-color: var(--color-primary); background-color: #f0f9ff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <div class="step-title">4. Rest-Refraktion</div>
+                    <div id="outA_rest_0" class="math-container"></div>
+                </div>
+            </div>
+
+            <div>
+                <h2 style="color: var(--color-primary); text-align: center; margin-bottom: 20px;" id="hdr_wegA_s">Steiler Meridian</h2>
+                <div class="step-box">
+                    <div class="step-title">1. Refraktion auf HSA 0 mm</div>
+                    <div id="outA_sneu_90" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">2. Tränenlinsenwirkung (n=1,336) <span id="note_tl_btc"></span></div>
+                    <div id="outA_tl_90" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">3. KL Wirkung <span id="lbl_kl_wirkung_s"></span></div>
+                    <div id="outA_ast_rf" class="math-container"></div>
+                    <div id="outA_kl_90" class="math-container" style="margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px;"></div>
+                </div>
+                <div class="step-box" style="border-left-color: var(--color-primary); background-color: #f0f9ff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <div class="step-title">4. Rest-Refraktion</div>
+                    <div id="outA_rest_90" class="math-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="wegB" class="tab-content">
+        
+        <div class="visual-flow" style="margin-bottom: 15px;">
+            <div class="flow-node">Gesamtastigmatismus (GA)</div>
+            <div class="flow-operator">−</div>
+            <div class="flow-node" style="background: var(--layer-auge); border-color: #fed7aa;">Hornhautastigmatismus (HHA)</div>
+            <div class="flow-operator" style="background: var(--color-primary); color: white; border-color: var(--color-primary);">=</div>
+            <div class="flow-node" style="border-color: var(--color-primary);">Innerer Ast. (IA)</div>
+        </div>
+        <div class="visual-flow">
+            <div class="flow-node" style="border-color: var(--color-primary);">Innerer Ast. (IA)</div>
+            <div class="flow-operator">+</div>
+            <div class="flow-node" style="background: var(--layer-tl); border-color: #bae6fd;">HHA<sub>Rest</sub></div>
+            <div class="flow-operator">+</div>
+            <div class="flow-node" style="background: var(--layer-kl); border-color: #cbd5e1;">INDA</div>
+            <div class="flow-operator">−</div>
+            <div class="flow-node" style="background: #ffffff; border-color: #94a3b8;">Cyl<sub>KL</sub></div>
+            <div class="flow-operator" style="background: var(--color-primary); color: white; border-color: var(--color-primary);">=</div>
+            <div class="flow-node result">GA<sub>Rest</sub> (Überrefraktion Cyl)</div>
+        </div>
+
+        <div class="grid-2col">
+            <div>
+                <div class="step-box">
+                    <div class="step-title">1. Gesamtastigmatismus (GA)</div>
+                    <div id="outB_ga" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">2. Hornhautastigmatismus (HHA)</div>
+                    <div id="outB_hha" class="math-container"></div>
+                </div>
+                <div class="step-box" style="border-left-color: var(--color-primary);">
+                    <div class="step-title">3. Innerer Astigmatismus (IA)</div>
+                    <div id="outB_ia" class="math-container"></div>
+                </div>
+            </div>
+            <div>
+                <div class="step-box">
+                    <div class="step-title">4. HHA Rest (unter TL)</div>
+                    <div id="outB_hha_rest" class="math-container"></div>
+                </div>
+                <div class="step-box">
+                    <div class="step-title">5. Induzierter Astigmatismus (INDA)</div>
+                    <div id="outB_inda" class="math-container"></div>
+                </div>
+                <div class="step-box" style="border-left-color: var(--color-primary); background-color: #f0f9ff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <div class="step-title">6. Rest-Astigmatismus (GA Rest)</div>
+                    <div id="outB_ga_rest" class="math-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-result" id="final_result_box">
+        <div class="result-label">Zu erwartende Überrefraktion (Praxis)</div>
+        <div class="result-praxis" id="res_praxis">
+            <span>sph ±0,00</span>
+            <span>cyl ±0,00</span>
+            <span>A 0°</span>
+        </div>
+        <div class="result-exact" id="res_exact">
+            Theoretisch exakt: sph ±0,000 | cyl ±0,000 | A 0°
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Initial-Daten (aus Vorlesungs-Folien)
+    const presets = {
+        'BTX': { sph: 0.00, cyl: -4.50, hsa: 14, rc_f: 7.81, axis_f: 0, rc_s: 7.38, axis_s: 90, n_kl: 1.449, r0_f: 7.80, r0_s: 7.45, kl_sph: 0.00, kl_cyl: -1.00 },
+        'RT':  { sph: 4.00, cyl: -2.75, hsa: 0, rc_f: 7.84, axis_f: 82, rc_s: 7.34, axis_s: 172, n_kl: 1.443, r0_f: 7.90, r0_s: 7.55, kl_sph: 3.25, kl_cyl: 0.00 },
+        'BTC': { sph: -8.25, cyl: -7.25, hsa: 0, rc_f: 8.43, axis_f: 172, rc_s: 7.25, axis_s: 82, n_kl: 1.495, r0_f: 8.45, r0_s: 7.30, kl_sph: -8.00, kl_cyl: 0.00 }
+    };
+
+    // Formatierung für 3 Nachkommastellen (Theorie)
+    function fmtd(n) { return n.toFixed(3).replace('.', ','); }
+    function fmt(n) { 
+        if(Math.abs(n) < 0.0005) return "±0,000";
+        return (n > 0 ? "+" : "") + n.toFixed(3).replace('.', ','); 
+    }
+
+    // Formatierung für 2 Nachkommastellen (Praxis 0.25 Stufen)
+    function fmt2(n) { 
+        if(Math.abs(n) < 0.005) return "±0,00";
+        return (n > 0 ? "+" : "") + n.toFixed(2).replace('.', ','); 
+    }
+
+    // Rundung auf Vierteldioptrien
+    function roundToQuarter(val) {
+        return Math.round(val * 4) / 4;
+    }
+
+    function changeType() {
+        const type = document.getElementById('kl_type').value;
+        const data = presets[type];
+        
+        document.getElementById('sph').value = data.sph;
+        document.getElementById('cyl').value = data.cyl;
+        document.getElementById('hsa').value = data.hsa;
+        document.getElementById('rc_f').value = data.rc_f;
+        document.getElementById('axis_f').value = data.axis_f;
+        document.getElementById('rc_s').value = data.rc_s;
+        document.getElementById('axis_s').value = data.axis_s;
+        document.getElementById('n_kl').value = data.n_kl;
+        document.getElementById('r0_f').value = data.r0_f;
+        document.getElementById('r0_s').value = data.r0_s;
+        document.getElementById('kl_sph').value = data.kl_sph;
+        document.getElementById('kl_cyl').value = data.kl_cyl;
+
+        document.getElementById('lbl_kl_typ').innerText = type;
+        if(type === 'BTX') {
+            document.getElementById('kl_cyl').disabled = false;
+            document.getElementById('td_kl_label').innerText = "Kontaktlinse";
+        } else {
+            document.getElementById('kl_cyl').disabled = true;
+            document.getElementById('td_kl_label').innerText = type === 'BTC' ? "KL (sph. wirkend)" : "Kontaktlinse";
+        }
+
+        calculate();
+    }
+
+    function calculate() {
+        const type = document.getElementById('kl_type').value;
+
+        let sph = parseFloat(document.getElementById('sph').value) || 0;
+        let cyl = parseFloat(document.getElementById('cyl').value) || 0;
+        let d = (parseFloat(document.getElementById('hsa').value) || 0) / 1000;
+        
+        let rc_f = parseFloat(document.getElementById('rc_f').value) || 0.001;
+        let ax_f = parseInt(document.getElementById('axis_f').value) || 0;
+        let rc_s = parseFloat(document.getElementById('rc_s').value) || 0.001;
+        let ax_s = parseInt(document.getElementById('axis_s').value) || 0;
+        
+        let n_kl = parseFloat(document.getElementById('n_kl').value) || 1;
+        let r0_f = parseFloat(document.getElementById('r0_f').value) || 0.001;
+        let r0_s = parseFloat(document.getElementById('r0_s').value) || 0.001;
+        
+        let kl_sph = parseFloat(document.getElementById('kl_sph').value) || 0;
+        let kl_cyl = type === 'BTX' ? (parseFloat(document.getElementById('kl_cyl').value) || 0) : 0;
+
+        document.getElementById('th_axis_f').innerText = `Schnitt A ${ax_f}°`;
+        document.getElementById('th_axis_s').innerText = `Schnitt A ${ax_s}°`;
+        document.getElementById('hdr_wegA_f').innerText = `Flacher Meridian (A ${ax_f}°)`;
+        document.getElementById('hdr_wegA_s').innerText = `Steiler Meridian (A ${ax_s}°)`;
+
+        // Berechnungen
+        let s_neu_0 = Math.abs(sph) > 0.0005 ? sph / (1 + (0 - d) * sph) : 0;
+        let s_tl_0 = 336 * ((1/r0_f) - (1/rc_f));
+        let s_kl_0 = kl_sph;
+        let rest_0 = s_neu_0 - s_tl_0 - s_kl_0;
+
+        let p_90 = sph + cyl;
+        let s_neu_90 = Math.abs(p_90) > 0.0005 ? p_90 / (1 + (0 - d) * p_90) : 0;
+
+        let r0_for_tl_s = (type === 'BTC') ? r0_f : r0_s;
+        let s_tl_90 = 336 * ((1/r0_for_tl_s) - (1/rc_s));
+
+        let ast_rf = 0;
+        let s_kl_90 = 0;
+        
+        if (type === 'BTC') {
+            s_kl_90 = kl_sph; 
+            document.getElementById('note_tl_btc').innerHTML = `<br><span class="note-btc">(sphärisches Ersatzmodell: r<sub>0</sub> = ${r0_f} mm)</span>`;
+            document.getElementById('lbl_kl_wirkung_s').innerText = "";
+        } else {
+            ast_rf = 1000 * (1 - n_kl) * ((1/r0_f) - (1/r0_s));
+            s_kl_90 = kl_sph + kl_cyl - ast_rf;
+            document.getElementById('note_tl_btc').innerHTML = "";
+            document.getElementById('lbl_kl_wirkung_s').innerText = "(inkl. Ast. Rückfläche)";
+        }
+        
+        let rest_90 = s_neu_90 - s_tl_90 - s_kl_90;
+
+        let ga = s_neu_90 - s_neu_0;
+        let hha = 376 * ((1/rc_f) - (1/rc_s));
+        let ia = ga - hha;
+        let hha_rest = 0.106 * hha;
+        
+        let inda = 0;
+        let ga_rest = 0;
+        if (type === 'BTC') {
+            ga_rest = ia + hha_rest;
+        } else {
+            inda = 1000 * (1.336 - n_kl) * ((1/r0_f) - (1/r0_s));
+            ga_rest = ia + hha_rest + inda - kl_cyl;
+        }
+
+        // Matrix Updates
+        document.getElementById('td_refra_0').innerText = fmt(s_neu_0) + " dpt";
+        document.getElementById('td_refra_90').innerText = fmt(s_neu_90) + " dpt";
+        document.getElementById('td_tl_0').innerText = fmt(s_tl_0) + " dpt";
+        document.getElementById('td_tl_90').innerText = fmt(s_tl_90) + " dpt";
+        document.getElementById('td_kl_0').innerText = fmt(s_kl_0) + " dpt";
+        document.getElementById('td_kl_90').innerText = fmt(s_kl_90) + " dpt";
+        document.getElementById('td_rest_0').innerText = fmt(rest_0) + " dpt";
+        document.getElementById('td_rest_90').innerText = fmt(rest_90) + " dpt";
+
+        // MathJax Strings vertikal
+        document.getElementById('outA_sneu_0').innerHTML = `$$ \\begin{aligned} S'_{neu} &= \\frac{S}{1 - d \\cdot S} \\\\ &= \\frac{${fmtd(sph)}}{1 - ${fmtd(d)} \\cdot (${fmtd(sph)})} \\\\ &= ${fmt(s_neu_0)}\\text{ dpt} \\end{aligned} $$`;
+        document.getElementById('outA_sneu_90').innerHTML = `$$ \\begin{aligned} S'_{neu} &= \\frac{S_{cyl}}{1 - d \\cdot S_{cyl}} \\\\ &= \\frac{${fmtd(p_90)}}{1 - ${fmtd(d)} \\cdot (${fmtd(p_90)})} \\\\ &= ${fmt(s_neu_90)}\\text{ dpt} \\end{aligned} $$`;
+        
+        document.getElementById('outA_tl_0').innerHTML = `$$ \\begin{aligned} S'_{TL} &= 336 \\cdot \\left( \\frac{1}{r_{0(flach)}} - \\frac{1}{r_{c(flach)}} \\right) \\\\ &= 336 \\cdot \\left( \\frac{1}{${fmtd(r0_f)}} - \\frac{1}{${fmtd(rc_f)}} \\right) \\\\ &= ${fmt(s_tl_0)}\\text{ dpt} \\end{aligned} $$`;
+        
+        if (type === 'BTC') {
+            document.getElementById('outA_tl_90').innerHTML = `$$ \\begin{aligned} S'_{TL} &= 336 \\cdot \\left( \\frac{1}{r_{0(flach)}} - \\frac{1}{r_{c(steil)}} \\right) \\\\ &= 336 \\cdot \\left( \\frac{1}{${fmtd(r0_f)}} - \\frac{1}{${fmtd(rc_s)}} \\right) \\\\ &= ${fmt(s_tl_90)}\\text{ dpt} \\end{aligned} $$`;
+            document.getElementById('outA_ast_rf').innerHTML = `<p class="note-btc" style="text-align:center;">Ast<sub>RF</sub> entfällt, da BTC (Vorderfläche neutralisiert)</p>`;
+            document.getElementById('outA_kl_90').innerHTML = `$$ \\begin{aligned} S'_{KL} &= S'_{KL(sph)} \\\\ &= ${fmt(kl_sph)}\\text{ dpt} \\end{aligned} $$`;
+        } else {
+            document.getElementById('outA_tl_90').innerHTML = `$$ \\begin{aligned} S'_{TL} &= 336 \\cdot \\left( \\frac{1}{r_{0(steil)}} - \\frac{1}{r_{c(steil)}} \\right) \\\\ &= 336 \\cdot \\left( \\frac{1}{${fmtd(r0_s)}} - \\frac{1}{${fmtd(rc_s)}} \\right) \\\\ &= ${fmt(s_tl_90)}\\text{ dpt} \\end{aligned} $$`;
+            document.getElementById('outA_ast_rf').innerHTML = `$$ \\begin{aligned} Ast_{RF} &= 1000 \\cdot (1 - n_{KL}) \\cdot \\left( \\frac{1}{r_{0(flach)}} - \\frac{1}{r_{0(steil)}} \\right) \\\\ &= 1000 \\cdot (1 - ${fmtd(n_kl)}) \\cdot \\left( \\frac{1}{${fmtd(r0_f)}} - \\frac{1}{${fmtd(r0_s)}} \\right) \\\\ &= ${fmt(ast_rf)}\\text{ dpt} \\end{aligned} $$`;
+            
+            let formulaStr = type === 'BTX' ? `S'_{KL(sph)} + S'_{KL(cyl)} - Ast_{RF}` : `S'_{KL(sph)} - Ast_{RF}`;
+            let valuesStr = type === 'BTX' ? `${fmt(kl_sph)} + (${fmt(kl_cyl)}) - (${fmt(ast_rf)})` : `${fmt(kl_sph)} - (${fmt(ast_rf)})`;
+            document.getElementById('outA_kl_90').innerHTML = `$$ \\begin{aligned} S'_{KL} &= ${formulaStr} \\\\ &= ${valuesStr} \\\\ &= ${fmt(s_kl_90)}\\text{ dpt} \\end{aligned} $$`;
+        }
+
+        document.getElementById('outA_kl_0').innerHTML = `$$ \\begin{aligned} S'_{KL} &= S'_{KL(sph)} \\\\ &= ${fmt(kl_sph)}\\text{ dpt} \\end{aligned} $$`;
+        document.getElementById('outA_rest_0').innerHTML = `$$ \\begin{aligned} S'_{Rest} &= S'_{neu} - S'_{TL} - S'_{KL} \\\\ &= ${fmt(s_neu_0)} - (${fmt(s_tl_0)}) - (${fmt(s_kl_0)}) \\\\ &= ${fmt(rest_0)}\\text{ dpt} \\end{aligned} $$`;
+        document.getElementById('outA_rest_90').innerHTML = `$$ \\begin{aligned} S'_{Rest} &= S'_{neu} - S'_{TL} - S'_{KL} \\\\ &= ${fmt(s_neu_90)} - (${fmt(s_tl_90)}) - (${fmt(s_kl_90)}) \\\\ &= ${fmt(rest_90)}\\text{ dpt} \\end{aligned} $$`;
+
+        // MathJax Weg B
+        document.getElementById('outB_ga').innerHTML = `$$ \\begin{aligned} GA &= S'_{neu(${ax_s}^\\circ)} - S'_{neu(${ax_f}^\\circ)} \\\\ &= ${fmt(s_neu_90)} - (${fmt(s_neu_0)}) \\\\ &= ${fmt(ga)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+        document.getElementById('outB_hha').innerHTML = `$$ \\begin{aligned} HHA &= 376 \\cdot \\left( \\frac{1}{r_{c(flach)}} - \\frac{1}{r_{c(steil)}} \\right) \\\\ &= 376 \\cdot \\left( \\frac{1}{${fmtd(rc_f)}} - \\frac{1}{${fmtd(rc_s)}} \\right) \\\\ &= ${fmt(hha)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+        document.getElementById('outB_ia').innerHTML = `$$ \\begin{aligned} IA &= GA - HHA \\\\ &= ${fmt(ga)} - (${fmt(hha)}) \\\\ &= ${fmt(ia)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+        document.getElementById('outB_hha_rest').innerHTML = `$$ \\begin{aligned} HHA_{Rest} &= 0,106 \\cdot HHA \\\\ &= 0,106 \\cdot (${fmt(hha)}) \\\\ &= ${fmt(hha_rest)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+
+        if (type === 'BTC') {
+            document.getElementById('outB_inda').innerHTML = `<p class="note-btc" style="text-align:center;">INDA entfällt, da BTC</p>`;
+            document.getElementById('outB_ga_rest').innerHTML = `$$ \\begin{aligned} GA_{Rest} &= IA + HHA_{Rest} \\\\ &= ${fmt(ia)} + (${fmt(hha_rest)}) \\\\ &= ${fmt(ga_rest)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+        } else {
+            document.getElementById('outB_inda').innerHTML = `$$ \\begin{aligned} INDA &= 1000 \\cdot (1,336 - n_{KL}) \\cdot \\left( \\frac{1}{r_{0(flach)}} - \\frac{1}{r_{0(steil)}} \\right) \\\\ &= 1000 \\cdot (1,336 - ${fmtd(n_kl)}) \\cdot \\left( \\frac{1}{${fmtd(r0_f)}} - \\frac{1}{${fmtd(r0_s)}} \\right) \\\\ &= ${fmt(inda)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+            let btc_formula = type === 'BTX' ? `IA + HHA_{Rest} + INDA - Cyl_{KL}` : `IA + HHA_{Rest} + INDA`;
+            let btc_vals = type === 'BTX' ? `${fmt(ia)} + (${fmt(hha_rest)}) + ${fmt(inda)} - (${fmt(kl_cyl)})` : `${fmt(ia)} + (${fmt(hha_rest)}) + ${fmt(inda)}`;
+            document.getElementById('outB_ga_rest').innerHTML = `$$ \\begin{aligned} GA_{Rest} &= ${btc_formula} \\\\ &= ${btc_vals} \\\\ &= ${fmt(ga_rest)}\\text{ dpt A } ${ax_f}^\\circ \\end{aligned} $$`;
+        }
+
+        // Finale Ausgabe (Minus-Cylinder & Rundung)
+        let raw_sph = rest_0;
+        let raw_cyl = rest_90 - rest_0;
+        let final_sph, final_cyl, final_axis;
+
+        if (raw_cyl > 0) {
+            final_sph = raw_sph + raw_cyl;
+            final_cyl = -raw_cyl;
+            final_axis = ax_s;
+        } else {
+            final_sph = raw_sph;
+            final_cyl = raw_cyl;
+            final_axis = ax_f;
+        }
+
+        // Runden auf 0.25 dpt Stufen
+        let p_sph = roundToQuarter(final_sph);
+        let p_cyl = roundToQuarter(final_cyl);
+
+        // UI Update
+        document.getElementById('res_praxis').innerHTML = `
+            <span>sph ${fmt2(p_sph)}</span>
+            <span>cyl ${fmt2(p_cyl)}</span>
+            <span>A ${final_axis}°</span>
+        `;
+        
+        document.getElementById('res_exact').innerHTML = `
+            Theoretisch exakt berechnet: sph ${fmt(final_sph)} &nbsp;|&nbsp; cyl ${fmt(final_cyl)} &nbsp;|&nbsp; A ${final_axis}°
+        `;
+
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    let timeout;
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', () => {
+            clearTimeout(timeout);
+            timeout = setTimeout(calculate, 300);
+        });
+    });
+
+    window.onload = () => {
+        // changeType() initialisiert die Berechnungen beim Laden
+        changeType(); 
+    };
+</script>
+
+</body>
+</html>
